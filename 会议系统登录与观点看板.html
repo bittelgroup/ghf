@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting AI - 智能会议系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --success-color: #10b981;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .logo i {
+            color: var(--primary-color);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* 主容器样式 */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex-grow: 1;
+        }
+        
+        /* 登录页面样式 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+        
+        .login-card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            font-size: 2rem;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: var(--secondary-color);
+            font-size: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .password-hint {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+            margin-top: 0.5rem;
+        }
+        
+        /* 会议看板样式 */
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-title h2 {
+            font-size: 1.75rem;
+            color: var(--dark-color);
+        }
+        
+        .dashboard-title p {
+            color: var(--secondary-color);
+            margin-top: 0.25rem;
+        }
+        
+        .meeting-info {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .meeting-info h3 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        .meeting-id {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f8fafc;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1.125rem;
+        }
+        
+        /* 面板布局 */
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .panel-header {
+            padding: 1.5rem 1.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .panel-content {
+            padding: 1.5rem;
+        }
+        
+        /* 意见提交表单 */
+        .opinion-form textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 1rem;
+        }
+        
+        .opinion-form textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 意见列表样式 */
+        .opinions-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .opinion-item {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+        
+        .opinion-item:hover {
+            background-color: #f8fafc;
+        }
+        
+        .opinion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .opinion-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        
+        .opinion-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .author-avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        
+        .opinion-time {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .opinion-content {
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+        
+        .opinion-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+        
+        .action-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        /* 参与者列表样式 */
+        .participants-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .participant-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .participant-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .participant-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .participant-name {
+            font-weight: 500;
+        }
+        
+        .participant-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--secondary-color);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background-color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: var(--secondary-color);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+            
+            .login-card {
+                padding: 1.5rem;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .panels {
+                gap: 1rem;
+            }
+        }
+        
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-comments"></i>
+            <span>Meeting AI</span>
+        </div>
+        <div class="user-info" id="userInfo" style="display: none;">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div>
+                <div id="userName">用户</div>
+                <div style="font-size: 0.875rem; color: var(--secondary-color);" id="userRole">参会者</div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 登录页面 -->
+        <div class="login-container" id="loginContainer">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>加入会议</h1>
+                    <p>输入您的姓名和会议密码加入</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userNameInput" class="form-label">您的姓名</label>
+                    <input type="text" id="userNameInput" class="form-input" placeholder="请输入您的姓名">
+                </div>
+                
+                <div class="form-group">
+                    <label for="meetingPassword" class="form-label">会议密码</label>
+                    <input type="password" id="meetingPassword" class="form-input" placeholder="请输入会议密码" value="1111111">
+                    <div class="password-hint">默认密码: 1111111</div>
+                </div>
+                
+                <button class="btn" id="joinMeetingBtn">
+                    <i class="fas fa-sign-in-alt"></i> 加入会议
+                </button>
+                
+                <div style="margin-top: 1.5rem; text-align: center; color: var(--secondary-color); font-size: 0.875rem;">
+                    <p>首次使用？密码已在屏幕上显示</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 会议看板 -->
+        <div class="dashboard" id="dashboard">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2>团队协作效率讨论会</h2>
+                    <p>会议ID: <strong>KETUNM</strong> • 在线: <span id="onlineCount">5</span> 人</p>
+                </div>
+                <button class="btn btn-outline" id="leaveMeetingBtn">
+                    <i class="fas fa-sign-out-alt"></i> 退出会议
+                </button>
+            </div>
+            
+            <div class="meeting-info">
+                <h3><i class="fas fa-info-circle"></i> 会议主题</h3>
+                <p>如何提升团队协作效率与沟通效果？请分享您的观点和建议。</p>
+                <div style="margin-top: 1rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">会议链接:</div>
+                    <div class="meeting-id">
+                        <i class="fas fa-link"></i>
+                        <span>https://meeting-ai.yunjiai.cn/join/KETUNM</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panels">
+                <!-- 左侧面板：参与者与意见提交 -->
+                <div>
+                    <!-- 参与者列表 -->
+                    <div class="panel" style="margin-bottom: 1.5rem;">
+                        <div class="panel-header">
+                            <div class="panel-title">参会人员</div>
+                            <div style="font-size: 0.875rem; color: var(--secondary-color);" id="participantCount">5人</div>
+                        </div>
+                        <div class="panel-content">
+                            <div class="participants-list" id="participantsList">
+                                <!-- 参与者列表将通过JS动态添加 -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 意见提交表单 -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title">发表观点</div>
+                        </div>
+                        <div class="panel-content">
+                            <div class="opinion-form">
+                                <textarea id="opinionInput" placeholder="请输入您的观点..."></textarea>
+                                <button class="btn" id="submitOpinionBtn">
+                                    <i class="fas fa-paper-plane"></i> 提交观点
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧面板：所有观点 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">所有观点</div>
+                        <div style="font-size: 0.875rem; color: var(--secondary-color;" id="opinionCount">4个观点</div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="opinions-list" id="opinionsList">
+                            <!-- 观点列表将通过JS动态添加 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知 -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">操作成功</span>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer>
+        <p>Meeting AI 智能会议系统 &copy; 2025 | 让会议更高效，沟通更清晰</p>
+    </footer>
+
+    <script>
+        // 应用状态和数据
+        const appState = {
+            currentUser: null,
+            isLoggedIn: false,
+            meetingId: 'KETUNM',
+            meetingTopic: '如何提升团队协作效率与沟通效果？请分享您的观点和建议。',
+            participants: [
+                { id: 1, name: '李明', role: '参会者', avatar: '李' },
+                { id: 2, name: '张伟', role: '参会者', avatar: '张' },
+                { id: 3, name: '王芳', role: '参会者', avatar: '王' },
+                { id: 4, name: '刘洋', role: '参会者', avatar: '刘' },
+                { id: 5, name: '陈静', role: '主持人', avatar: '陈' }
+            ],
+            opinions: [
+                { 
+                    id: 1, 
+                    userId: 1, 
+                    userName: '李明', 
+                    userAvatar: '李',
+                    content: '建议引入每周站会，加强团队沟通，及时同步进展和问题。', 
+                    time: '2025-04-04 09:30',
+                    likes: 3
+                },
+                { 
+                    id: 2, 
+                    userId: 2, 
+                    userName: '张伟', 
+                    userAvatar: '张',
+                    content: '使用协作工具如Trello或Asana可以提升任务管理效率，明确责任分工。', 
+                    time: '2025-04-04 09:35',
+                    likes: 5
+                },
+                { 
+                    id: 3, 
+                    userId: 3, 
+                    userName: '王芳', 
+                    userAvatar: '王',
+                    content: '团队建设活动很重要，但需要更有针对性，与工作目标结合。', 
+                    time: '2025-04-04 09:40',
+                    likes: 2
+                },
+                { 
+                    id: 4, 
+                    userId: 4, 
+                    userName: '刘洋', 
+                    userAvatar: '刘',
+                    content: '明确的目标和OKR系统可以让团队更聚焦，减少无效工作。', 
+                    time: '2025-04-04 09:45',
+                    likes: 4
+                }
+            ]
+        };
+        
+        // DOM元素
+        const loginContainer = document.getElementById('loginContainer');
+        const dashboard = document.getElementById('dashboard');
+        const userInfo = document.getElementById('userInfo');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const joinMeetingBtn = document.getElementById('joinMeetingBtn');
+        const leaveMeetingBtn = document.getElementById('leaveMeetingBtn');
+        const userNameInput = document.getElementById('userNameInput');
+        const meetingPassword = document.getElementById('meetingPassword');
+        const participantsList = document.getElementById('participantsList');
+        const opinionsList = document.getElementById('opinionsList');
+        const opinionInput = document.getElementById('opinionInput');
+        const submitOpinionBtn = document.getElementById('submitOpinionBtn');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const onlineCount = document.getElementById('onlineCount');
+        const participantCount = document.getElementById('participantCount');
+        const opinionCount = document.getElementById('opinionCount');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否有已登录的用户
+            const savedUser = localStorage.getItem('meetingUser');
+            if (savedUser) {
+                try {
+                    appState.currentUser = JSON.parse(savedUser);
+                    appState.isLoggedIn = true;
+                    showDashboard();
+                } catch (e) {
+                    localStorage.removeItem('meetingUser');
+                }
+            }
+            
+            // 渲染初始数据
+            renderParticipants();
+            renderOpinions();
+            updateCounts();
+            
+            // 设置事件监听器
+            setupEventListeners();
+        });
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 加入会议按钮
+            joinMeetingBtn.addEventListener('click', joinMeeting);
+            
+            // 退出会议按钮
+            leaveMeetingBtn.addEventListener('click', leaveMeeting);
+            
+            // 提交观点按钮
+            submitOpinionBtn.addEventListener('click', submitOpinion);
+            
+            // 按Enter键提交观点
+            opinionInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    submitOpinion();
+                }
+            });
+            
+            // 密码输入框按Enter键加入会议
+            meetingPassword.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    joinMeeting();
+                }
+            });
+            
+            // 用户名输入框按Enter键加入会议
+            userNameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    joinMeeting();
+                }
+            });
+        }
+        
+        // 加入会议
+        function joinMeeting() {
+            const name = userNameInput.value.trim();
+            const password = meetingPassword.value;
+            
+            if (!name) {
+                showNotification('请输入您的姓名');
+                return;
+            }
+            
+            if (password !== '1111111') {
+                showNotification('会议密码错误，请输入1111111');
+                return;
+            }
+            
+            // 创建用户对象
+            const avatarText = name.length > 0 ? name.substring(0, 1) : 'U';
+            const isHost = name.includes('主持') || name.includes('host') || name.includes('主持人');
+            
+            appState.currentUser = {
+                id: appState.participants.length + 1,
+                name: name,
+                role: isHost ? '主持人' : '参会者',
+                avatar: avatarText
+            };
+            
+            // 检查是否已存在同名用户
+            const existingUserIndex = appState.participants.findIndex(p => p.name === name);
+            if (existingUserIndex === -1) {
+                // 新用户，添加到参与者列表
+                appState.participants.push(appState.currentUser);
+            } else {
+                // 已存在用户，更新角色
+                appState.currentUser = appState.participants[existingUserIndex];
+            }
+            
+            // 保存用户信息到localStorage
+            localStorage.setItem('meetingUser', JSON.stringify(appState.currentUser));
+            
+            // 切换到看板界面
+            appState.isLoggedIn = true;
+            showDashboard();
+            
+            // 显示欢迎消息
+            showNotification(`欢迎 ${name} 加入会议！`);
+            
+            // 更新参与者列表和计数
+            renderParticipants();
+            updateCounts();
+        }
+        
+        // 显示会议看板
+        function showDashboard() {
+            loginContainer.style.display = 'none';
+            dashboard.style.display = 'block';
+            userInfo.style.display = 'flex';
+            
+            // 更新用户信息显示
+            userName.textContent = appState.currentUser.name;
+            userRole.textContent = appState.currentUser.role;
+            userAvatar.textContent = appState.currentUser.avatar;
+            
+            // 添加淡入动画
+            dashboard.classList.add('fade-in');
+        }
+        
+        // 退出会议
+        function leaveMeeting() {
+            if (confirm('确定要退出会议吗？')) {
+                appState.currentUser = null;
+                appState.isLoggedIn = false;
+                localStorage.removeItem('meetingUser');
+                
+                dashboard.style.display = 'none';
+                loginContainer.style.display = 'flex';
+                userInfo.style.display = 'none';
+                
+                // 清空输入
+                userNameInput.value = '';
+                
+                showNotification('已退出会议');
+            }
+        }
+        
+        // 提交观点
+        function submitOpinion() {
+            if (!appState.isLoggedIn) {
+                showNotification('请先登录会议');
+                return;
+            }
+            
+            const content = opinionInput.value.trim();
+            
+            if (!content) {
+                showNotification('请输入观点内容');
+                return;
+            }
+            
+            // 创建新观点
+            const newOpinion = {
+                id: appState.opinions.length + 1,
+                userId: appState.currentUser.id,
+                userName: appState.currentUser.name,
+                userAvatar: appState.currentUser.avatar,
+                content: content,
+                time: new Date().toLocaleString('zh-CN', { 
+                    year: 'numeric', 
+                    month: '2-digit', 
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                likes: 0
+            };
+            
+            // 添加到观点列表
+            appState.opinions.unshift(newOpinion); // 添加到开头
+            
+            // 重新渲染观点列表
+            renderOpinions();
+            
+            // 清空输入框
+            opinionInput.value = '';
+            
+            // 更新计数
+            updateCounts();
+            
+            // 显示成功消息
+            showNotification('观点提交成功！');
+            
+            // 滚动到顶部
+            opinionsList.scrollTop = 0;
+        }
+        
+        // 点赞观点
+        function likeOpinion(opinionId) {
+            if (!appState.isLoggedIn) {
+                showNotification('请先登录会议');
+                return;
+            }
+            
+            const opinionIndex = appState.opinions.findIndex(o => o.id === opinionId);
+            if (opinionIndex !== -1) {
+                appState.opinions[opinionIndex].likes++;
+                renderOpinions();
+                showNotification('已点赞');
+            }
+        }
+        
+        // 渲染参与者列表
+        function renderParticipants() {
+            participantsList.innerHTML = '';
+            
+            if (appState.participants.length === 0) {
+                participantsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>暂无参会者</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            appState.participants.forEach(participant => {
+                const participantElement = document.createElement('div');
+                participantElement.className = 'participant-item';
+                participantElement.innerHTML = `
+                    <div class="participant-info">
+                        <div class="participant-avatar">${participant.avatar}</div>
+                        <div>
+                            <div class="participant-name">${participant.name}</div>
+                            <div style="font-size: 0.75rem; color: var(--secondary-color);">${participant.role}</div>
+                        </div>
+                    </div>
+                    <div class="participant-status">在线</div>
+                `;
+                participantsList.appendChild(participantElement);
+            });
+        }
+        
+        // 渲染观点列表
+        function renderOpinions() {
+            opinionsList.innerHTML = '';
+            
+            if (appState.opinions.length === 0) {
+                opinionsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>暂无观点</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">发表第一个观点</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            appState.opinions.forEach(opinion => {
+                const opinionElement = document.createElement('div');
+                opinionElement.className = 'opinion-item';
+                opinionElement.innerHTML = `
+                    <div class="opinion-header">
+                        <div class="opinion-author">
+                            <div class="author-avatar">${opinion.userAvatar}</div>
+                            <div>${opinion.userName}</div>
+                        </div>
+                        <div class="opinion-time">${opinion.time}</div>
+                    </div>
+                    <div class="opinion-content">${opinion.content}</div>
+                    <div class="opinion-actions">
+                        <button class="action-btn" onclick="likeOpinion(${opinion.id})">
+                            <i class="far fa-thumbs-up"></i> 赞同 (${opinion.likes})
+                        </button>
+                        <button class="action-btn">
+                            <i class="far fa-comment"></i> 回复
+                        </button>
+                    </div>
+                `;
+                opinionsList.appendChild(opinionElement);
+            });
+        }
+        
+        // 更新计数
+        function updateCounts() {
+            onlineCount.textContent = appState.participants.length;
+            participantCount.textContent = `${appState.participants.length}人`;
+            opinionCount.textContent = `${appState.opinions.length}个观点`;
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 全局函数，供HTML内联事件调用
+        window.likeOpinion = likeOpinion;
+    </script>
+</body>
+</html>
